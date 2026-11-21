@@ -14,10 +14,13 @@
 //   - scripts/build.mjs bundles it with calculator.js into dist/ (generated; never edit it).
 //   - engine.test.js exercises it directly under `node --test`.
 //
-// Public API (exactly three exports):
+// Public API (core and geometry exports):
 //   evaluate(expression, {angle, variables}) -> number | number[] | number[][]
 //   formatValue(value, precision)            -> string
 //   FUNCTIONS                                 -> frozen list of {name, syntax, description, example}
+//   polygon_area, polygon_perimeter, polygon_centroid
+//   heron_area, triangle_angles, regular_polygon_area, regular_polygon_apothem
+//   solid_volume, solid_surface_area
 //
 // Pipeline for one evaluate() call: tokenize() (cached) -> recursive-descent parse that
 //   computes values AS IT PARSES (there is no AST) -> shape() validation of the result.
@@ -391,6 +394,274 @@ for (const [name, fn] of Object.entries({ shl: (a, n) => a << n, shr: (a, n) => 
     return fn(a, n);
   });
 }
+
+// ---------------------------------------------------------------------------
+// Section: Geometry & Polygon Engine (pure, bounded functions)
+// ---------------------------------------------------------------------------
+const SHAPES = Object.freeze({
+  sphere: 'sphere',
+  cylinder: 'cylinder',
+  cone: 'cone',
+  torus: 'torus',
+  prism: 'prism'
+});
+
+function normalizeSolidType(type) {
+  if (typeof type === 'string') {
+    const t = type.toLowerCase();
+    if (Object.hasOwn(SHAPES, t)) return t;
+  } else if (typeof type === 'number') {
+    const map = { 1: 'sphere', 2: 'cylinder', 3: 'cone', 4: 'torus', 5: 'prism' };
+    if (map[type]) return map[type];
+  }
+  fail('Solid type must be sphere, cylinder, cone, torus, or prism');
+}
+
+function validatePolygonVertices(vertices) {
+  if (!isArray(vertices) || vertices.length < 3) {
+    fail('Polygon requires at least 3 2D vertices [[x, y], ...]');
+  }
+  for (const vertex of vertices) {
+    if (!isArray(vertex) || vertex.length !== 2) {
+      fail('Each polygon vertex must be a 2D coordinate pair [x, y]');
+    }
+    scalar(vertex[0]);
+    scalar(vertex[1]);
+  }
+  return vertices;
+}
+
+/**
+ * Computes exact 2D planar polygon area via the Shoelace / Gauss formula.
+ * @param {number[][]} vertices - array of at least three [x, y] coordinates.
+ * @param {{spend?: () => void}} [ctx]
+ * @returns {number} exact positive area.
+ */
+export function polygon_area(vertices, ctx) {
+  validatePolygonVertices(vertices);
+  const n = vertices.length;
+  let sum = 0;
+  for (let i = 0; i < n; i++) {
+    ctx?.spend?.();
+    const [x1, y1] = vertices[i];
+    const [x2, y2] = vertices[(i + 1) % n];
+    sum = finite(sum + (x1 * y2 - x2 * y1));
+  }
+  return finite(Math.abs(sum) / 2);
+}
+
+/**
+ * Computes exact perimeter of a 2D polygon from coordinate vertices.
+ * @param {number[][]} vertices - array of at least three [x, y] coordinates.
+ * @param {{spend?: () => void}} [ctx]
+ * @returns {number} positive boundary length.
+ */
+export function polygon_perimeter(vertices, ctx) {
+  validatePolygonVertices(vertices);
+  const n = vertices.length;
+  let perimeter = 0;
+  for (let i = 0; i < n; i++) {
+    ctx?.spend?.();
+    const [x1, y1] = vertices[i];
+    const [x2, y2] = vertices[(i + 1) % n];
+    perimeter = finite(perimeter + Math.hypot(x2 - x1, y2 - y1));
+  }
+  return finite(perimeter);
+}
+
+/**
+ * Computes center of mass coordinates [cx, cy] for a 2D polygon.
+ * @param {number[][]} vertices - array of at least three [x, y] coordinates.
+ * @param {{spend?: () => void}} [ctx]
+ * @returns {[number, number]} [cx, cy].
+ */
+export function polygon_centroid(vertices, ctx) {
+  validatePolygonVertices(vertices);
+  const n = vertices.length;
+  let signedArea2 = 0;
+  let cxSum = 0;
+  let cySum = 0;
+  for (let i = 0; i < n; i++) {
+    ctx?.spend?.();
+    const [x1, y1] = vertices[i];
+    const [x2, y2] = vertices[(i + 1) % n];
+    const cross = finite(x1 * y2 - x2 * y1);
+    signedArea2 = finite(signedArea2 + cross);
+    cxSum = finite(cxSum + (x1 + x2) * cross);
+    cySum = finite(cySum + (y1 + y2) * cross);
+  }
+  if (Math.abs(signedArea2) < 1e-14) {
+    fail('Polygon area is zero (collinear vertices); centroid is undefined');
+  }
+  const factor = 3 * signedArea2;
+  return [finite(cxSum / factor), finite(cySum / factor)];
+}
+
+/**
+ * Computes triangle area from three side lengths using Kahan's Heron formula.
+ * @param {number} a
+ * @param {number} b
+ * @param {number} c
+ * @returns {number}
+ */
+export function heron_area(a, b, c) {
+  positive(a); positive(b); positive(c);
+  const sides = [a, b, c].sort((p, q) => p - q);
+  if (sides[2] >= sides[0] + sides[1]) {
+    fail('Triangle inequality violated: sum of any two sides must exceed the third');
+  }
+  const [z, y, x] = sides;
+  const prod = (x + (y + z)) * (z - (x - y)) * (z + (x - y)) * (x + (y - z));
+  return finite(Math.sqrt(Math.max(0, prod)) / 4);
+}
+
+/**
+ * Calculates internal angles [A, B, C] of a triangle opposite sides a, b, c in current angle mode.
+ * @param {number} a
+ * @param {number} b
+ * @param {number} c
+ * @param {object|string} [ctx]
+ * @returns {[number, number, number]}
+ */
+export function triangle_angles(a, b, c, ctx = 'deg') {
+  positive(a); positive(b); positive(c);
+  const sides = [a, b, c].sort((p, q) => p - q);
+  if (sides[2] >= sides[0] + sides[1]) {
+    fail('Triangle inequality violated: sum of any two sides must exceed the third');
+  }
+  const cosA = Math.max(-1, Math.min(1, (b * b + c * c - a * a) / (2 * b * c)));
+  const cosB = Math.max(-1, Math.min(1, (a * a + c * c - b * b) / (2 * a * c)));
+  const cosC = Math.max(-1, Math.min(1, (a * a + b * b - c * c) / (2 * a * b)));
+  const angleA = Math.acos(cosA);
+  const angleB = Math.acos(cosB);
+  const angleC = Math.acos(cosC);
+  let toRad = Math.PI / 180;
+  if (ctx && typeof ctx === 'object' && typeof ctx.toRadians === 'number') {
+    toRad = ctx.toRadians;
+  } else if (typeof ctx === 'string') {
+    toRad = ctx === 'rad' ? 1 : ctx === 'grad' ? Math.PI / 200 : Math.PI / 180;
+  }
+  return [finite(angleA / toRad), finite(angleB / toRad), finite(angleC / toRad)];
+}
+
+/**
+ * Area of a regular n-sided polygon with given side length.
+ * @param {number} n - side count (n >= 3)
+ * @param {number} side - side length (> 0)
+ * @returns {number}
+ */
+export function regular_polygon_area(n, side) {
+  integer(n);
+  if (n < 3) fail('Regular polygon must have at least 3 sides');
+  positive(side);
+  return finite((n * side * side) / (4 * Math.tan(Math.PI / n)));
+}
+
+/**
+ * Apothem (inradius) of a regular n-sided polygon.
+ * @param {number} n - side count (n >= 3)
+ * @param {number} side - side length (> 0)
+ * @returns {number}
+ */
+export function regular_polygon_apothem(n, side) {
+  integer(n);
+  if (n < 3) fail('Regular polygon must have at least 3 sides');
+  positive(side);
+  return finite(side / (2 * Math.tan(Math.PI / n)));
+}
+
+/**
+ * 3D Solid volume calculation for sphere, cylinder, cone, torus, prism.
+ * @param {string|number} type - shape name or numeric shape code
+ * @param {...number} params
+ * @returns {number}
+ */
+export function solid_volume(type, ...params) {
+  const solid = normalizeSolidType(type);
+  if (solid === 'sphere') {
+    if (params.length !== 1) fail('solid_volume sphere requires 1 parameter: radius');
+    const r = positive(params[0]);
+    return finite((4 / 3) * Math.PI * r * r * r);
+  }
+  if (solid === 'cylinder') {
+    if (params.length !== 2) fail('solid_volume cylinder requires 2 parameters: radius, height');
+    const [r, h] = [positive(params[0]), positive(params[1])];
+    return finite(Math.PI * r * r * h);
+  }
+  if (solid === 'cone') {
+    if (params.length !== 2) fail('solid_volume cone requires 2 parameters: radius, height');
+    const [r, h] = [positive(params[0]), positive(params[1])];
+    return finite((1 / 3) * Math.PI * r * r * h);
+  }
+  if (solid === 'torus') {
+    if (params.length !== 2) fail('solid_volume torus requires 2 parameters: majorRadius, minorRadius');
+    const [R, r] = [positive(params[0]), positive(params[1])];
+    if (r > R) fail('Torus minor radius cannot exceed major radius');
+    return finite(2 * Math.PI * Math.PI * R * r * r);
+  }
+  if (solid === 'prism') {
+    if (params.length === 2) {
+      const [baseArea, height] = [positive(params[0]), positive(params[1])];
+      return finite(baseArea * height);
+    }
+    if (params.length === 3) {
+      const [l, w, h] = [positive(params[0]), positive(params[1]), positive(params[2])];
+      return finite(l * w * h);
+    }
+    fail('solid_volume prism requires 2 parameters (baseArea, height) or 3 parameters (length, width, height)');
+  }
+  fail('Unknown solid type');
+}
+
+/**
+ * 3D Solid total surface area for sphere, cylinder, cone, torus, prism.
+ * @param {string|number} type - shape name or numeric shape code
+ * @param {...number} params
+ * @returns {number}
+ */
+export function solid_surface_area(type, ...params) {
+  const solid = normalizeSolidType(type);
+  if (solid === 'sphere') {
+    if (params.length !== 1) fail('solid_surface_area sphere requires 1 parameter: radius');
+    const r = positive(params[0]);
+    return finite(4 * Math.PI * r * r);
+  }
+  if (solid === 'cylinder') {
+    if (params.length !== 2) fail('solid_surface_area cylinder requires 2 parameters: radius, height');
+    const [r, h] = [positive(params[0]), positive(params[1])];
+    return finite(2 * Math.PI * r * (r + h));
+  }
+  if (solid === 'cone') {
+    if (params.length !== 2) fail('solid_surface_area cone requires 2 parameters: radius, height');
+    const [r, h] = [positive(params[0]), positive(params[1])];
+    const slant = Math.hypot(r, h);
+    return finite(Math.PI * r * (r + slant));
+  }
+  if (solid === 'torus') {
+    if (params.length !== 2) fail('solid_surface_area torus requires 2 parameters: majorRadius, minorRadius');
+    const [R, r] = [positive(params[0]), positive(params[1])];
+    if (r > R) fail('Torus minor radius cannot exceed major radius');
+    return finite(4 * Math.PI * Math.PI * R * r);
+  }
+  if (solid === 'prism') {
+    if (params.length === 3) {
+      const [baseArea, perimeter, height] = [positive(params[0]), positive(params[1]), positive(params[2])];
+      return finite(2 * baseArea + perimeter * height);
+    }
+    fail('solid_surface_area prism requires 3 parameters: baseArea, basePerimeter, height');
+  }
+  fail('Unknown solid type');
+}
+
+define('polygon_area', 'polygon_area(vertices)', 'Exact area of a 2D polygon using the Shoelace formula.', 'polygon_area([[0,0],[4,0],[4,3],[0,3]])', 1, 1, ([vertices], ctx) => polygon_area(vertices, ctx));
+define('polygon_perimeter', 'polygon_perimeter(vertices)', 'Perimeter of a 2D polygon from coordinate vertices.', 'polygon_perimeter([[0,0],[4,0],[4,3],[0,3]])', 1, 1, ([vertices], ctx) => polygon_perimeter(vertices, ctx));
+define('polygon_centroid', 'polygon_centroid(vertices)', 'Center of mass coordinates [cx, cy] of a 2D polygon.', 'polygon_centroid([[0,0],[4,0],[4,3],[0,3]])', 1, 1, ([vertices], ctx) => polygon_centroid(vertices, ctx));
+define('heron_area', 'heron_area(a, b, c)', "Triangle area from three side lengths using Heron's formula.", 'heron_area(3, 4, 5)', 3, 3, ([a, b, c]) => heron_area(a, b, c));
+define('triangle_angles', 'triangle_angles(a, b, c)', 'Calculates internal angles [A, B, C] of a triangle in the selected angle mode.', 'triangle_angles(3, 4, 5)', 3, 3, ([a, b, c], ctx) => triangle_angles(a, b, c, ctx));
+define('regular_polygon_area', 'regular_polygon_area(n, side)', 'Area of a regular n-sided polygon with given side length.', 'regular_polygon_area(6, 4)', 2, 2, ([n, side]) => regular_polygon_area(n, side));
+define('regular_polygon_apothem', 'regular_polygon_apothem(n, side)', 'Apothem (inradius) of a regular n-sided polygon.', 'regular_polygon_apothem(6, 4)', 2, 2, ([n, side]) => regular_polygon_apothem(n, side));
+define('solid_volume', 'solid_volume(type, ...params)', 'Volume for sphere(r), cylinder(r, h), cone(r, h), torus(R, r), or prism(baseArea, h).', 'solid_volume(sphere, 3)', 2, 4, ([type, ...params]) => solid_volume(type, ...params));
+define('solid_surface_area', 'solid_surface_area(type, ...params)', 'Surface area for sphere(r), cylinder(r, h), cone(r, h), torus(R, r), or prism(baseArea, perimeter, h).', 'solid_surface_area(sphere, 3)', 2, 4, ([type, ...params]) => solid_surface_area(type, ...params));
 /** Discoverable documentation for every callable function. */
 export const FUNCTIONS = Object.freeze(Object.values(registry).map(({ name, syntax, description, example }) => Object.freeze({ name, syntax, description, example })));
 
@@ -434,6 +705,13 @@ function tokenize(expression) {
       const end = i + match[0].length;
       if (/[\w.]/.test(expression[end] || '')) fail(`Invalid ${hex ? 'hexadecimal' : 'binary'} literal at ${i}`);
       tokens.push({ type: 'number', value: finite(Number(match[0])) }); i = end;
+    } else if (c === '"' || c === "'") {
+      const quote = c;
+      let j = i + 1;
+      while (j < expression.length && expression[j] !== quote) j++;
+      if (j >= expression.length) fail(`Unterminated string starting at ${i}`);
+      tokens.push({ type: 'string', value: expression.slice(i + 1, j) });
+      i = j + 1;
     } else if ((match = /^(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?/.exec(rest))) {
       // Decimal numbers with optional fraction and exponent; a second '.' directly
       // after the number (1.2.3) is an error.
@@ -563,6 +841,7 @@ export function evaluate(expression, options = {}) {
   // Atoms: numbers, parenthesised expressions, [array literals], function calls,
   // the constants pi/e/tau, and the variables x/ans. Unknown names are errors.
   function primary() {
+    if (peek() === 'string') return tokens[pos++].value;
     if (peek() === 'number') return tokens[pos++].value;
     if (take('(')) { const value = nested(add); expect(')'); return value; }
     if (take('[')) {
@@ -591,6 +870,7 @@ export function evaluate(expression, options = {}) {
       if (name === 'pi') return Math.PI;
       if (name === 'e') return Math.E;
       if (name === 'tau') return 2 * Math.PI;
+      if (Object.hasOwn(SHAPES, name)) return SHAPES[name];
       if (Object.hasOwn(scope, name)) return scope[name];
       fail(`Unknown name '${name}'`);
     }

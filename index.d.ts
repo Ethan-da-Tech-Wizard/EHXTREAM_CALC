@@ -26,3 +26,14 @@ export function formatValue(value: Value, precision?: number): string;
 
 // Read-only help table, one entry per callable function; `example` is a valid expression.
 export const FUNCTIONS: readonly Readonly<{name: string; syntax: string; description: string; example: string}>[];
+
+// Geometry & Polygon Engine Exports
+export function polygon_area(vertices: number[][], ctx?: object): number;
+export function polygon_perimeter(vertices: number[][], ctx?: object): number;
+export function polygon_centroid(vertices: number[][], ctx?: object): [number, number];
+export function heron_area(a: number, b: number, c: number): number;
+export function triangle_angles(a: number, b: number, c: number, ctx?: Angle | object): [number, number, number];
+export function regular_polygon_area(n: number, side: number): number;
+export function regular_polygon_apothem(n: number, side: number): number;
+export function solid_volume(type: string | number, ...params: number[]): number;
+export function solid_surface_area(type: string | number, ...params: number[]): number;

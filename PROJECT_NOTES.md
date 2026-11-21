@@ -85,6 +85,8 @@ The UI starts in degrees; the engine defaults to radians. Specify an angle expli
 - Degrees, radians, gradians, direct/inverse/reciprocal trig, quadrant-aware `atan2`, hyperbolic functions, angle conversion and degrees/minutes/seconds conversion.
 - Roots, logarithms, exponentials, rounding, combinations/permutations, min/max, sum/mean and hypotenuse.
 - Vectors and matrices: addition/subtraction, scalar multiplication/division, matrix multiplication, determinant, inverse, transpose, dot product and norm.
+- Geometry and polygon engine: exact 2D planar Shoelace formula polygon area, boundary perimeter, polygon centroid coordinates [cx, cy], Heron's triangle formula, triangle internal angles across deg/rad/grad, regular n-gon area and apothem, and 3D solid volume and surface area (sphere, cylinder, cone, torus, prism).
+- Dedicated interactive Geometry Solver panel with to-scale SVG projection, centroid crosshair markers, coordinate parsing, real-world CAD/surveying presets, and one-click workspace formula transfer.
 - Binary and hexadecimal literals, AND, OR, XOR, NOT, signed shifts, and decimal/binary/hex result views.
 - Three Cartesian curves, editable viewport, pointer pan, keyboard pan, zoom, reset, coordinate inspection, and discontinuity handling.
 - Searchable function guide with runnable examples, short walkthroughs, adjustable display precision and menus that close with Escape, the close icon, or an outside click.

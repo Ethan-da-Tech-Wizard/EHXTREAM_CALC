@@ -21,8 +21,8 @@ export class ExtremeCalculator extends HTMLElement {
   // Throws for an unknown unit. Same connection requirement as calculate().
   setAngle(angle: Angle): void;
 
-  // Switches tab: calculate, graph, matrix or logic. Throws for any other value.
-  setMode(mode: 'calculate' | 'graph' | 'matrix' | 'logic'): void;
+  // Switches tab: calculate, graph, matrix, logic or geometry. Throws for any other value.
+  setMode(mode: 'calculate' | 'graph' | 'matrix' | 'logic' | 'geometry'): void;
 
   // Triggers a JSON file download of the log and returns the same data.
   exportHistory(): {application: string; version: number; exportedAt: string; entries: HistoryEntry[]};

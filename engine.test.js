@@ -22,7 +22,12 @@
 // Run with `npm test` (node --test engine.test.js). Everything here is offline.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { evaluate, formatValue, FUNCTIONS } from './engine.js';
+import {
+  evaluate, formatValue, FUNCTIONS,
+  polygon_area, polygon_perimeter, polygon_centroid,
+  heron_area, triangle_angles, regular_polygon_area, regular_polygon_apothem,
+  solid_volume, solid_surface_area
+} from './engine.js';
 
 // Approximate equality helper for floats (relative tolerance, scaled by the
 // expected magnitude), applied recursively to arrays so matrices can be compared.
@@ -68,6 +73,15 @@ const cases = {
   dot: ['dot([1,2,3],[4,5,6])', 32], norm: ['norm([3,4])', 5],
   and: ['and(0b1010,0b1100)', 8], or: ['or(0b1010,0b1100)', 14], xor: ['xor(0b1010,0b1100)', 6],
   not: ['not(0)', -1], shl: ['shl(3,2)', 12], shr: ['shr(-8,2)', -2],
+  polygon_area: ['polygon_area([[0,0],[4,0],[4,3],[0,3]])', 12],
+  polygon_perimeter: ['polygon_perimeter([[0,0],[4,0],[4,3],[0,3]])', 14],
+  polygon_centroid: ['polygon_centroid([[0,0],[4,0],[4,3],[0,3]])', [2, 1.5]],
+  heron_area: ['heron_area(3,4,5)', 6],
+  triangle_angles: ['triangle_angles(3,4,5)', [Math.acos(0.8) * 180 / Math.PI, Math.acos(0.6) * 180 / Math.PI, 90]],
+  regular_polygon_area: ['regular_polygon_area(4,5)', 25],
+  regular_polygon_apothem: ['regular_polygon_apothem(4,6)', 3],
+  solid_volume: ['solid_volume(sphere,3)', (4/3) * Math.PI * 27],
+  solid_surface_area: ['solid_surface_area(sphere,3)', 4 * Math.PI * 9],
 };
 // Meta-test: the golden table and the public FUNCTIONS list must contain exactly the same
 // names (no function untested, no stale test), names must be unique and the list frozen so
@@ -473,4 +487,80 @@ test('seeded property: 1200 malformed mutations reject and 1000 bounded random s
   }
   assert.ok(errors > 900);
   close(evaluate('sin(pi/2)+det([[1,2],[3,4]])'), -1);
+});
+
+// Dedicated tests for Geometry & Polygon Engine
+test('geometry and polygon engine: shoelace, centroid, heron, regular polygons, 3D solids, and pure functions', () => {
+  // polygon_area: Shoelace formula for triangles, rectangles, L-shapes, negative coords, CCW and CW
+  close(evaluate('polygon_area([[0,0],[3,0],[0,4]])'), 6);
+  close(evaluate('polygon_area([[0,0],[0,4],[3,0]])'), 6); // CW vs CCW
+  close(evaluate('polygon_area([[-2,-2],[2,-2],[2,2],[-2,2]])'), 16); // negative coords
+  // L-shaped polygon: [0,0]->[4,0]->[4,2]->[2,2]->[2,4]->[0,4] (Area: 16 - 4 = 12)
+  const lShape = '[[0,0],[4,0],[4,2],[2,2],[2,4],[0,4]]';
+  close(evaluate(`polygon_area(${lShape})`), 12);
+  close(evaluate(`polygon_perimeter(${lShape})`), 16);
+  // polygon_centroid
+  close(evaluate('polygon_centroid([[0,0],[4,0],[4,4],[0,4]])'), [2, 2]);
+  close(evaluate('polygon_centroid([[0,0],[6,0],[0,6]])'), [2, 2]);
+  // Degenerate/collinear polygon centroid throws
+  assert.throws(() => evaluate('polygon_centroid([[0,0],[1,1],[2,2]])'), /zero|degenerate|undefined/);
+  // Heron area: 3,4,5 -> 6, equilateral 2,2,2 -> sqrt(3)
+  close(evaluate('heron_area(3,4,5)'), 6);
+  close(evaluate('heron_area(2,2,2)'), Math.sqrt(3));
+  // Triangle inequality rejects degenerate and impossible triangles
+  assert.throws(() => evaluate('heron_area(1,2,3)'), /inequality/);
+  assert.throws(() => evaluate('heron_area(1,1,5)'), /inequality/);
+  assert.throws(() => evaluate('heron_area(-3,4,5)'), /positive/);
+  assert.throws(() => evaluate('heron_area(0,4,5)'), /positive/);
+  // triangle_angles: 3,4,5 in deg, rad, and grad modes
+  const triDeg = evaluate('triangle_angles(3,4,5)', { angle: 'deg' });
+  close(triDeg[0] + triDeg[1] + triDeg[2], 180);
+  close(triDeg[2], 90);
+  const triRad = evaluate('triangle_angles(3,4,5)', { angle: 'rad' });
+  close(triRad[0] + triRad[1] + triRad[2], Math.PI);
+  close(triRad[2], Math.PI / 2);
+  const triGrad = evaluate('triangle_angles(3,4,5)', { angle: 'grad' });
+  close(triGrad[0] + triGrad[1] + triGrad[2], 200);
+  close(triGrad[2], 100);
+  // Equilateral triangle in degrees: [60, 60, 60]
+  close(evaluate('triangle_angles(5,5,5)', { angle: 'deg' }), [60, 60, 60]);
+  assert.throws(() => evaluate('triangle_angles(1,2,3)'), /inequality/);
+  // regular_polygon_area & apothem
+  close(evaluate('regular_polygon_area(3,2)'), Math.sqrt(3));
+  close(evaluate('regular_polygon_area(4,6)'), 36);
+  close(evaluate('regular_polygon_area(6,2)'), 6 * Math.sqrt(3));
+  close(evaluate('regular_polygon_apothem(4,10)'), 5);
+  close(evaluate('regular_polygon_apothem(6,2)'), Math.sqrt(3));
+  assert.throws(() => evaluate('regular_polygon_area(2,5)'), /at least 3/);
+  assert.throws(() => evaluate('regular_polygon_area(4,-2)'), /positive/);
+  assert.throws(() => evaluate('regular_polygon_apothem(2.5,5)'), /safe integer/);
+  // solid_volume: sphere, cylinder, cone, torus, prism
+  close(evaluate('solid_volume(sphere, 3)'), (4/3) * Math.PI * 27);
+  close(evaluate('solid_volume("sphere", 3)'), (4/3) * Math.PI * 27);
+  close(evaluate('solid_volume(cylinder, 2, 5)'), Math.PI * 4 * 5);
+  close(evaluate('solid_volume(cone, 3, 4)'), (1/3) * Math.PI * 9 * 4);
+  close(evaluate('solid_volume(torus, 5, 2)'), 2 * Math.PI * Math.PI * 5 * 4);
+  close(evaluate('solid_volume(prism, 15, 4)'), 60);
+  close(evaluate('solid_volume(prism, 2, 3, 4)'), 24);
+  assert.throws(() => evaluate('solid_volume(torus, 2, 5)'), /cannot exceed/); // r > R
+  assert.throws(() => evaluate('solid_volume(cylinder, -2, 5)'), /positive/);
+  assert.throws(() => evaluate('solid_volume("unknown", 2)'), /Solid type/);
+  assert.throws(() => evaluate('solid_volume(99, 2)'), /Solid type/);
+  // solid_surface_area: sphere, cylinder, cone, torus, prism
+  close(evaluate('solid_surface_area(sphere, 3)'), 4 * Math.PI * 9);
+  close(evaluate('solid_surface_area(cylinder, 2, 5)'), 2 * Math.PI * 2 * 7);
+  close(evaluate('solid_surface_area(cone, 3, 4)'), Math.PI * 3 * (3 + 5));
+  close(evaluate('solid_surface_area(torus, 5, 2)'), 4 * Math.PI * Math.PI * 5 * 2);
+  close(evaluate('solid_surface_area(prism, 12, 14, 5)'), 2 * 12 + 14 * 5);
+  assert.throws(() => evaluate('solid_surface_area(torus, 2, 5)'), /cannot exceed/);
+  // Direct pure function exports from engine module
+  close(polygon_area([[0,0],[4,0],[4,3],[0,3]]), 12);
+  close(polygon_perimeter([[0,0],[4,0],[4,3],[0,3]]), 14);
+  close(polygon_centroid([[0,0],[4,0],[4,3],[0,3]]), [2, 1.5]);
+  close(heron_area(3, 4, 5), 6);
+  close(triangle_angles(3, 4, 5, 'deg'), [Math.acos(0.8) * 180 / Math.PI, Math.acos(0.6) * 180 / Math.PI, 90]);
+  close(regular_polygon_area(4, 5), 25);
+  close(regular_polygon_apothem(4, 6), 3);
+  close(solid_volume('sphere', 3), (4/3) * Math.PI * 27);
+  close(solid_surface_area('cylinder', 2, 5), 28 * Math.PI);
 });
