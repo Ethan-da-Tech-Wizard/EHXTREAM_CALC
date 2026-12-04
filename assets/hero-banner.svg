@@ -1,0 +1,193 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 300" width="1200" height="300" role="img" aria-labelledby="title desc">
+  <title id="title">EHXTREAM_CALC — Scientific, Matrix &amp; Graphing Calculator Studio</title>
+  <desc id="desc">Dark-mode vector hero banner for EHXTREAM_CALC featuring a live multi-curve graphing canvas preview and zero-dependency scientific calculator highlights.</desc>
+
+  <defs>
+    <!-- Deep obsidian-slate background gradient -->
+    <linearGradient id="bg-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#090d16" />
+      <stop offset="50%" stop-color="#111827" />
+      <stop offset="100%" stop-color="#0f172a" />
+    </linearGradient>
+
+    <!-- Ambient neon glow spots -->
+    <radialGradient id="glow-cyan" cx="18%" cy="22%" r="48%">
+      <stop offset="0%" stop-color="#06b6d4" stop-opacity="0.22" />
+      <stop offset="100%" stop-color="#06b6d4" stop-opacity="0" />
+    </radialGradient>
+    <radialGradient id="glow-violet" cx="82%" cy="78%" r="52%">
+      <stop offset="0%" stop-color="#a855f7" stop-opacity="0.24" />
+      <stop offset="100%" stop-color="#a855f7" stop-opacity="0" />
+    </radialGradient>
+    <radialGradient id="glow-emerald" cx="56%" cy="15%" r="36%">
+      <stop offset="0%" stop-color="#10b981" stop-opacity="0.14" />
+      <stop offset="100%" stop-color="#10b981" stop-opacity="0" />
+    </radialGradient>
+
+    <!-- Title vibrant gradient -->
+    <linearGradient id="title-grad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#38bdf8" />
+      <stop offset="48%" stop-color="#a78bfa" />
+      <stop offset="100%" stop-color="#34d399" />
+    </linearGradient>
+
+    <!-- Card border gradient -->
+    <linearGradient id="card-border" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.65" />
+      <stop offset="50%" stop-color="#a855f7" stop-opacity="0.45" />
+      <stop offset="100%" stop-color="#34d399" stop-opacity="0.6" />
+    </linearGradient>
+
+    <!-- Outer frame border -->
+    <linearGradient id="frame-border" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#1e293b" />
+      <stop offset="50%" stop-color="#334155" />
+      <stop offset="100%" stop-color="#1e293b" />
+    </linearGradient>
+
+    <!-- Subtle coordinate grid pattern -->
+    <pattern id="bg-grid" width="30" height="30" patternUnits="userSpaceOnUse">
+      <path d="M 30 0 L 0 0 0 30" fill="none" stroke="#334155" stroke-width="0.6" stroke-opacity="0.28" />
+    </pattern>
+
+    <!-- Fine graph panel grid -->
+    <pattern id="plot-grid" width="24" height="24" patternUnits="userSpaceOnUse">
+      <path d="M 24 0 L 0 0 0 24" fill="none" stroke="#475569" stroke-width="0.6" stroke-opacity="0.32" />
+    </pattern>
+
+    <!-- Soft neon glow filter for plotted curves -->
+    <filter id="neon-glow" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="2.6" result="blur" />
+      <feMerge>
+        <feMergeNode in="blur" />
+        <feMergeNode in="SourceGraphic" />
+      </feMerge>
+    </filter>
+
+    <!-- Clip path for outer rounded canvas -->
+    <clipPath id="outer-clip">
+      <rect x="0" y="0" width="1200" height="300" rx="18" ry="18" />
+    </clipPath>
+
+    <!-- Clip path for graphing viewport -->
+    <clipPath id="plot-clip">
+      <rect x="728" y="72" width="404" height="142" rx="8" ry="8" />
+    </clipPath>
+  </defs>
+
+  <!-- Main Canvas -->
+  <g clip-path="url(#outer-clip)">
+    <rect x="0" y="0" width="1200" height="300" fill="url(#bg-grad)" />
+    <rect x="0" y="0" width="1200" height="300" fill="url(#bg-grid)" />
+    <rect x="0" y="0" width="1200" height="300" fill="url(#glow-cyan)" />
+    <rect x="0" y="0" width="1200" height="300" fill="url(#glow-violet)" />
+    <rect x="0" y="0" width="1200" height="300" fill="url(#glow-emerald)" />
+
+    <!-- Subtle decorative background wave -->
+    <path d="M 0 265 C 140 230, 260 292, 420 258 C 560 228, 630 282, 720 260" fill="none" stroke="#38bdf8" stroke-width="1.2" stroke-opacity="0.16" />
+    <path d="M 0 278 C 180 255, 310 296, 480 270 C 600 250, 660 288, 720 272" fill="none" stroke="#a855f7" stroke-width="1" stroke-opacity="0.14" />
+
+    <!-- Left Content Column -->
+    <!-- Eyebrow Pill -->
+    <rect x="56" y="42" width="374" height="28" rx="14" fill="#0f172a" fill-opacity="0.85" stroke="#38bdf8" stroke-opacity="0.45" stroke-width="1" />
+    <circle cx="74" cy="56" r="4" fill="#34d399" filter="url(#neon-glow)" />
+    <text x="87" y="60" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11.5" font-weight="700" letter-spacing="1.1" fill="#bae6fd">PURE WEB TECH  •  ZERO DEPS  •  NO eval()</text>
+
+    <!-- Main Title -->
+    <text x="54" y="132" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="60" font-weight="900" letter-spacing="1.5" fill="url(#title-grad)">EHXTREAM_CALC</text>
+
+    <!-- Subtitle -->
+    <text x="58" y="169" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="19" font-weight="500" fill="#e2e8f0">Scientific, Matrix &amp; Real-Time Graphing Calculator Studio</text>
+    <text x="58" y="195" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#94a3b8">Drop-in &lt;extreme-calculator&gt; Web Component + standalone offline HTML studio.</text>
+
+    <!-- Feature Pills Row -->
+    <g transform="translate(56, 222)">
+      <!-- Pill 1 -->
+      <rect x="0" y="0" width="146" height="32" rx="8" fill="#111827" fill-opacity="0.9" stroke="#334155" stroke-width="1" />
+      <circle cx="16" cy="16" r="4" fill="#34d399" />
+      <text x="28" y="20" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11.5" font-weight="600" fill="#cbd5e1">64 Unit Tests</text>
+
+      <!-- Pill 2 -->
+      <rect x="158" y="0" width="150" height="32" rx="8" fill="#111827" fill-opacity="0.9" stroke="#334155" stroke-width="1" />
+      <circle cx="174" cy="16" r="4" fill="#a78bfa" />
+      <text x="186" y="20" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11.5" font-weight="600" fill="#cbd5e1">16×16 Matrices</text>
+
+      <!-- Pill 3 -->
+      <rect x="320" y="0" width="158" height="32" rx="8" fill="#111827" fill-opacity="0.9" stroke="#334155" stroke-width="1" />
+      <circle cx="336" cy="16" r="4" fill="#38bdf8" />
+      <text x="348" y="20" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11.5" font-weight="600" fill="#cbd5e1">3-Curve Grapher</text>
+
+      <!-- Pill 4 -->
+      <rect x="490" y="0" width="136" height="32" rx="8" fill="#111827" fill-opacity="0.9" stroke="#334155" stroke-width="1" />
+      <circle cx="506" cy="16" r="4" fill="#fbbf24" />
+      <text x="518" y="20" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11.5" font-weight="600" fill="#cbd5e1">100% Offline</text>
+    </g>
+
+    <!-- Right Showcase Card: Interactive Graphing Studio Mockup -->
+    <g>
+      <!-- Card Body -->
+      <rect x="712" y="26" width="436" height="248" rx="14" fill="#0b1120" fill-opacity="0.94" stroke="url(#card-border)" stroke-width="1.5" />
+
+      <!-- Card Window Header -->
+      <path d="M 712 40 A 14 14 0 0 1 726 26 L 1134 26 A 14 14 0 0 1 1148 40 L 1148 58 L 712 58 Z" fill="#111827" />
+      <line x1="712" y1="58" x2="1148" y2="58" stroke="#1e293b" stroke-width="1" />
+      <circle cx="732" cy="42" r="5" fill="#fb7185" />
+      <circle cx="748" cy="42" r="5" fill="#fbbf24" />
+      <circle cx="764" cy="42" r="5" fill="#34d399" />
+      <text x="782" y="46" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11.5" font-weight="700" fill="#94a3b8">&lt;extreme-calculator&gt;</text>
+
+      <!-- Angle Mode Badge -->
+      <rect x="1086" y="33" width="46" height="18" rx="5" fill="#1e293b" stroke="#38bdf8" stroke-opacity="0.5" stroke-width="1" />
+      <text x="1109" y="45" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10" font-weight="700" fill="#38bdf8">RAD</text>
+
+      <!-- Graphing Canvas Viewport -->
+      <rect x="728" y="72" width="404" height="142" rx="8" fill="#070b14" stroke="#1e293b" stroke-width="1" />
+      <g clip-path="url(#plot-clip)">
+        <rect x="728" y="72" width="404" height="142" fill="url(#plot-grid)" />
+
+        <!-- Cartesian X & Y Axes -->
+        <line x1="728" y1="143" x2="1132" y2="143" stroke="#64748b" stroke-width="1.1" stroke-opacity="0.7" />
+        <line x1="930" y1="72" x2="930" y2="214" stroke="#64748b" stroke-width="1.1" stroke-opacity="0.7" />
+
+        <!-- Curve 1: Cyan Sine Wave f1(x) = sin(x) -->
+        <path d="M 728 143 C 753 93, 779 93, 804 143 C 829 193, 855 193, 880 143 C 905 93, 930 93, 955 143 C 980 193, 1006 193, 1031 143 C 1056 93, 1082 93, 1107 143 L 1132 184"
+              fill="none" stroke="#38bdf8" stroke-width="2.6" stroke-linecap="round" filter="url(#neon-glow)" />
+
+        <!-- Curve 2: Violet Harmonic Wave f2(x) = 0.7*cos(1.4x) -->
+        <path d="M 728 106 C 760 106, 786 180, 822 180 C 858 180, 884 106, 920 106 C 956 106, 982 180, 1018 180 C 1054 180, 1080 106, 1116 106 L 1132 115"
+              fill="none" stroke="#c084fc" stroke-width="2.2" stroke-linecap="round" stroke-opacity="0.92" filter="url(#neon-glow)" />
+
+        <!-- Curve 3: Emerald Cubic/Damped Curve f3(x) -->
+        <path d="M 728 202 C 790 196, 845 162, 930 143 C 1015 124, 1070 90, 1132 82"
+              fill="none" stroke="#34d399" stroke-width="2.2" stroke-dasharray="6 4" stroke-linecap="round" stroke-opacity="0.9" />
+
+        <!-- Trace Crosshair & Glowing Sample Point -->
+        <line x1="993" y1="72" x2="993" y2="214" stroke="#38bdf8" stroke-width="1" stroke-dasharray="3 3" stroke-opacity="0.5" />
+        <circle cx="993" cy="179" r="7" fill="#38bdf8" fill-opacity="0.25" />
+        <circle cx="993" cy="179" r="3.6" fill="#e0f2fe" stroke="#38bdf8" stroke-width="1.5" />
+
+        <!-- Mini Coordinate Tooltip -->
+        <rect x="1004" y="158" width="110" height="22" rx="5" fill="#0f172a" fill-opacity="0.92" stroke="#38bdf8" stroke-opacity="0.6" stroke-width="1" />
+        <text x="1059" y="173" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10.5" font-weight="700" fill="#7dd3fc">(1.57, -0.98)</text>
+
+        <!-- Curve Legend Pills (Top-left inside plot) -->
+        <rect x="738" y="80" width="134" height="20" rx="4" fill="#0f172a" fill-opacity="0.82" />
+        <circle cx="748" cy="90" r="3" fill="#38bdf8" />
+        <text x="756" y="94" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10" fill="#bae6fd">f1: sin(x)</text>
+        <circle cx="826" cy="90" r="3" fill="#c084fc" />
+        <text x="834" y="94" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10" fill="#e9d5ff">f2: cos</text>
+      </g>
+
+      <!-- Bottom Expression & Result Readout -->
+      <rect x="728" y="224" width="404" height="36" rx="8" fill="#111827" stroke="#1e293b" stroke-width="1" />
+      <text x="742" y="246" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="12" fill="#94a3b8">det([[1,2],[3,4]])</text>
+      <text x="886" y="246" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="12.5" font-weight="700" fill="#34d399">=&gt; -2</text>
+      <line x1="944" y1="232" x2="944" y2="252" stroke="#334155" stroke-width="1" />
+      <text x="958" y="246" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="12" fill="#94a3b8">10!</text>
+      <text x="988" y="246" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="12.5" font-weight="700" fill="#fbbf24">=&gt; 3628800</text>
+    </g>
+  </g>
+
+  <!-- Crisp Outer Border -->
+  <rect x="0.75" y="0.75" width="1198.5" height="298.5" rx="18" ry="18" fill="none" stroke="url(#frame-border)" stroke-width="1.5" />
+</svg>

@@ -1,21 +1,102 @@
-# EHXTREAM_CALC (Extreme Calculator) 🧮
+<p align="center">
+  <img src="assets/hero-banner.svg" alt="EHXTREAM_CALC — Scientific, Matrix & Graphing Calculator Studio" width="100%">
+</p>
 
-A small, high-performance scientific and graphing calculator embeddable in any web application: a dependency-free mathematical expression engine plus a `<extreme-calculator>` Web Component, featuring a standalone offline build.
+<p align="center">
+  <a href="https://github.com/Ethan-da-Tech-Wizard/EHXTREAM_CALC/actions/workflows/ci.yml"><img src="https://github.com/Ethan-da-Tech-Wizard/EHXTREAM_CALC/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-38bdf8.svg" alt="License: MIT"></a>
+  <a href="package.json"><img src="https://img.shields.io/badge/Dependencies-Zero-34d399.svg" alt="Zero Dependencies"></a>
+  <a href="dist/extreme-calculator.html"><img src="https://img.shields.io/badge/Offline-Web_App-a78bfa.svg" alt="Offline Web App"></a>
+  <a href="https://github.com/Ethan-da-Tech-Wizard/EHXTREAM_CALC/releases/tag/v1.0.0"><img src="https://img.shields.io/badge/Release-v1.0.0-fbbf24.svg" alt="Release v1.0.0"></a>
+</p>
+
+<p align="center">
+  <strong>A fast, dependency-free scientific, matrix, and real-time graphing calculator studio built in pure web tech.</strong><br>
+  Drop it into any web app as an <code>&lt;extreme-calculator&gt;</code> Web Component, run the expression engine in Node.js, or open the single-file offline HTML studio straight from disk.
+</p>
 
 > *"I have a passion for coding with the help of AI to solve problems and to create things for fun because I can. To make that work at scale, AI agents need solid engineering foundations, deep documentation, and rigorous boundaries."*  
 > — **Ethan (TWU LLC)**
 
-[![CI](https://github.com/Ethan-da-Tech-Wizard/EHXTREAM_CALC/actions/workflows/ci.yml/badge.svg)](https://github.com/Ethan-da-Tech-Wizard/EHXTREAM_CALC/actions)
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-[![Node: >=20](https://img.shields.io/badge/Node-%3E%3D20-green.svg)](https://nodejs.org/)
-[![Rule 16 Compliant](https://img.shields.io/badge/Comment_Density-%E2%89%A525%25-gold.svg)](MAGI_BIBLE.md)
-[![Magi Bible Verified](https://img.shields.io/badge/Magi_Bible-Verified-purple.svg)](MAGI_BIBLE.md)
+---
+
+## Why use this?
+
+Most web calculators drag in heavy frameworks, require build pipelines, or cut corners with unsafe `eval()` calls. **EHXTREAM_CALC** gives you a complete math studio with none of the baggage:
+
+- **Zero dependencies, zero install:** Pure ES modules and native Web Components—works offline right out of the box.
+- **Safe by construction:** Parses expressions with a dedicated tokenizer and Shunting-yard evaluator—never calls `eval()` or `new Function()`.
+- **Serious math built in:** Arbitrary precedence arithmetic, trig & hyperbolics (`DEG`, `RAD`, `GRAD`), factorials, combinatorics, 32-bit bitwise ops, and up to `16×16` matrix operations (`inverse`, `det`, `transpose`, `dot`, `norm`).
+- **Live 3-curve graphing canvas:** Plot multiple functions side by side with a tactile keypad, function catalog modal, and calculation history.
+- **Battle-tested:** Backed by **64 hermetic unit and property tests** that run in under 500ms with no browser required.
 
 ---
 
-## What It Does & Architecture
+## Try it in 10 Seconds
 
-I wanted a calculator that could be dropped into another app without a framework, an account, or network calls, and that evaluates typed expressions safely without `eval()`.
+Requires **Node.js 20+** (developed on Node 24) for the CLI/dev server, or **just a browser** for the standalone offline build. Zero `npm install` needed!
+
+```sh
+# 1. Clone the repository
+git clone https://github.com/Ethan-da-Tech-Wizard/EHXTREAM_CALC.git
+cd EHXTREAM_CALC
+
+# 2. Launch the interactive calculator studio at http://localhost:4173
+npm start
+```
+
+Or skip Node entirely—just open [`dist/extreme-calculator.html`](dist/extreme-calculator.html) directly in any modern browser for the 100% offline studio!
+
+```sh
+npm test            # run all 64 hermetic engine tests (no browser needed)
+npm run build       # regenerate dist/ bundles (HTML, JS, gz, br)
+```
+
+### Use the Engine in Node.js
+
+```js
+import { evaluate, formatValue } from './engine.js';
+
+evaluate('2+3*4');                           // 14
+evaluate('sin(30)', { angle: 'deg' });       // 0.49999999999999994
+evaluate('inverse([[1,2],[3,4]])');          // [[-1.9999999999999996, 0.9999999999999998], [1.4999999999999998, -0.49999999999999994]]
+formatValue(evaluate('10!'));                // '3628800'
+evaluate('1/0');                             // throws Error('Division by zero')
+```
+
+### Embed the Web Component in Any Page
+
+```html
+<script type="module" src="/calculator.js"></script>
+<extreme-calculator storage-key="my-app-math"></extreme-calculator>
+```
+
+---
+
+## Visual Walkthrough & Component Previews
+
+### Embeddable Web Component & Standalone Offline Canvas
+Features a tactile keyboard, function catalog modal, history pane, and real-time canvas curve tracing:
+
+<p align="center">
+  <img src="assets/calculator_preview.svg" alt="Extreme Calculator UI and Graphing Preview" width="860">
+</p>
+
+```text
+======================================================================
+  🧮 EXTREME CALCULATOR: ZERO-DEPENDENCY SCIENTIFIC & GRAPHING ENGINE
+======================================================================
+f(x) = inverse([[1, 2], [3, 4]]) * [5, 6]^T
+⇒ [-4, 4.5]  | det(A) = -2 | norm = 6.0208 | angle: RAD
+64 Hermetic Tests Passing | Standalone Offline dist/extreme-calculator.html | Zero eval()
+======================================================================
+```
+
+---
+
+## Architecture
+
+Designed to be dropped into any app without a framework, an account, or network calls, evaluating typed expressions safely without `eval()`.
 
 ```mermaid
 flowchart TD
@@ -53,58 +134,6 @@ flowchart TD
 
 ---
 
-## Visual Walkthrough & Component Previews
-
-### Embeddable Web Component & Standalone Offline Canvas
-Features a tactile keyboard, function catalog modal, history pane, and real-time canvas curve tracing:
-
-<p align="center">
-  <img src="assets/calculator_preview.svg" alt="Extreme Calculator UI and Graphing Preview" width="860">
-</p>
-
-```text
-======================================================================
-  🧮 EXTREME CALCULATOR: ZERO-DEPENDENCY SCIENTIFIC & GRAPHING ENGINE
-======================================================================
-f(x) = inverse([[1, 2], [3, 4]]) * [5, 6]^T
-⇒ [-4, 4.5]  | det(A) = -2 | norm = 6.0208 | angle: RAD
-64 Hermetic Tests Passing | Standalone Offline dist/extreme-calculator.html | Zero eval()
-======================================================================
-```
-
----
-
-## Quick Start
-
-Needs Node 20 or newer (developed on Node 24). No install step, no dependencies.
-
-```sh
-npm test            # engine tests, no browser needed (64 hermetic tests)
-npm start           # demo server at http://localhost:4173
-npm run build       # writes dist/ bundles (HTML, JS, gz, br)
-```
-
-Use the engine from Node:
-
-```js
-import { evaluate, formatValue } from './engine.js';
-
-evaluate('2+3*4');                           // 14
-evaluate('sin(30)', { angle: 'deg' });       // 0.49999999999999994
-evaluate('inverse([[1,2],[3,4]])');          // [[-1.9999999999999996, 0.9999999999999998], [1.4999999999999998, -0.49999999999999994]]
-formatValue(evaluate('10!'));                // '3628800'
-evaluate('1/0');                             // throws Error('Division by zero')
-```
-
-Embed the UI (serve over HTTP, or open `dist/extreme-calculator.html` straight from disk):
-
-```html
-<script type="module" src="/calculator.js"></script>
-<extreme-calculator storage-key="my-app-math"></extreme-calculator>
-```
-
----
-
 ## Engineering Standards & Magi Bible
 
 This project strictly adheres to the **[Magi Bible AI Coding Foundations](MAGI_BIBLE.md)**:
@@ -123,6 +152,7 @@ This project strictly adheres to the **[Magi Bible AI Coding Foundations](MAGI_B
 | `index.d.ts`, `calculator.d.ts` | Complete TypeScript declarations. |
 | `scripts/` | `build.mjs` (bundler) and `serve.mjs` (demo server). |
 | `dist/` | Standalone single-file HTML and bundled JavaScript. |
+| `assets/` | Vector hero banner and interactive UI preview graphics. |
 | `docs/` | Project guide, per-file guide, license and dependency review. |
 
 ---
