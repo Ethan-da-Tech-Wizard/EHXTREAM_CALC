@@ -79,8 +79,9 @@ evaluate('1/0');                             // throws Error('Division by zero')
 Features a tactile keyboard, function catalog modal, history pane, and real-time canvas curve tracing:
 
 <p align="center">
-  <img src="assets/calculator_preview.svg" alt="Extreme Calculator UI and Graphing Preview" width="860">
+  <img src="assets/calculator-live-screenshot.png" alt="Extreme Calculator — Real live browser UI, scientific keypad, and sin(x)/cos(x) graphing canvas" width="860">
 </p>
+<p align="center"><em>Real live browser capture running locally on <code>127.0.0.1</code> — zero runtime dependencies, zero network calls, zero <code>eval()</code>.</em></p>
 
 ```text
 ======================================================================
